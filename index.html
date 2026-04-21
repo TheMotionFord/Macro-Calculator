@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MACROS — Precision Nutrition Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080809;
+  --surface: #0f0f11;
+  --surface2: #17171b;
+  --surface3: #1e1e24;
+  --border: #26262e;
+  --border2: #32323c;
+  --accent: #c8f542;
+  --accent2: #42f5c8;
+  --accent3: #f5a742;
+  --text: #eeeee8;
+  --text2: #a0a09a;
+  --muted: #58585f;
+  --danger: #f55050;
+  --warn: #f5a742;
+  --protein: #42f5c8;
+  --carbs: #f5d842;
+  --fats: #f5a742;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(200,245,66,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(200,245,66,.025) 1px,transparent 1px);background-size:56px 56px;pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;top:-40%;left:-20%;width:60%;height:60%;background:radial-gradient(ellipse,rgba(200,245,66,.04) 0%,transparent 70%);pointer-events:none;z-index:0}
+
+.wrap{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:48px 24px 100px}
+
+/* ---- Header ---- */
+.hdr{text-align:center;margin-bottom:60px;animation:fadeD .7s ease both}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:clamp(80px,15vw,128px);letter-spacing:.08em;line-height:.85;background:linear-gradient(130deg,var(--accent) 0%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.tagline{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase;margin-top:10px}
+.unit-toggle{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:100px;padding:3px;margin-top:20px;gap:2px}
+.ut-btn{padding:6px 18px;border-radius:100px;border:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;cursor:pointer;transition:all .2s;background:transparent;color:var(--muted)}
+.ut-btn.active{background:var(--accent);color:#080809;font-weight:600}
+
+/* ---- Progress ---- */
+.prog-wrap{margin-bottom:52px;animation:fadeD .7s .1s ease both}
+.prog-labels{display:flex;justify-content:space-between;margin-bottom:10px}
+.prog-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;transition:color .3s}
+.prog-lbl.active{color:var(--accent)}
+.prog-track{display:flex;gap:5px}
+.prog-step{flex:1;height:2px;background:var(--border);border-radius:2px;overflow:hidden;transition:background .4s}
+.prog-step.done{background:var(--accent)}
+.prog-step.cur::after{content:'';display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));animation:fill .4s ease forwards}
+@keyframes fill{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+
+/* ---- Section header ---- */
+.sec-chip{display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.28em;color:var(--accent);text-transform:uppercase;background:rgba(200,245,66,.08);border:1px solid rgba(200,245,66,.15);border-radius:100px;padding:5px 14px;margin-bottom:16px}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,7vw,60px);letter-spacing:.04em;line-height:1;margin-bottom:8px}
+.sec-desc{color:var(--text2);font-size:14px;line-height:1.75;margin-bottom:32px;max-width:540px}
+
+/* ---- Cards ---- */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:28px 28px 24px;margin-bottom:14px;animation:fadeU .5s ease both}
+.card.privacy-card{border-color:rgba(200,245,66,.18);background:rgba(200,245,66,.03);margin-bottom:28px}
+.priv-row{display:flex;gap:12px;align-items:flex-start}
+.priv-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.priv-text{font-size:13px;color:var(--text2);line-height:1.75}
+.card-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+
+/* ---- Fields ---- */
+.fg{display:grid;gap:14px;margin-bottom:14px}
+.fg.c2{grid-template-columns:1fr 1fr}
+.fg.c3{grid-template-columns:1fr 1fr 1fr}
+.fg.c1{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
+input[type=text],input[type=number],select,textarea{background:var(--surface2);border:1px solid var(--border);border-radius:11px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:12px 15px;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,245,66,.09)}
+select option{background:#17171b}
+textarea{resize:vertical;min-height:96px;line-height:1.65}
+.field-note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:2px}
+
+/* input with unit suffix */
+.input-wrap{position:relative}
+.input-wrap input{padding-right:52px}
+.input-suffix{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);pointer-events:none}
+
+/* ---- Pills ---- */
+.pill-grp{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+.pill{padding:8px 15px;border-radius:100px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-size:13px;cursor:pointer;transition:all .18s;user-select:none;white-space:nowrap}
+.pill:hover{border-color:var(--accent);color:var(--text)}
+.pill.sel{background:var(--accent);border-color:var(--accent);color:#080809;font-weight:500}
+
+/* check pills */
+.cpill{padding:9px 15px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-size:13px;cursor:pointer;transition:all .18s;user-select:none;display:flex;align-items:center;gap:9px}
+.cpill:hover{border-color:var(--accent2);color:var(--text)}
+.cpill.sel{border-color:var(--accent2);color:var(--text);background:rgba(66,245,200,.07)}
+.cpill .dot{width:7px;height:7px;border-radius:50%;border:1px solid var(--muted);flex-shrink:0;transition:all .18s}
+.cpill.sel .dot{background:var(--accent2);border-color:var(--accent2)}
+
+/* confidence meter */
+.conf-wrap{display:flex;align-items:center;gap:14px;margin-top:20px;padding:14px 18px;background:var(--surface2);border:1px solid var(--border);border-radius:12px}
+.conf-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.conf-bar-bg{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.conf-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.conf-val{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);letter-spacing:.05em;min-width:46px;text-align:right}
+
+/* ---- Buttons ---- */
+.btn-row{display:flex;gap:10px;margin-top:36px;justify-content:flex-end}
+.btn{padding:13px 26px;border-radius:100px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .2s;letter-spacing:.03em}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-ghost:hover{border-color:var(--text);color:var(--text)}
+.btn-pri{background:var(--accent);color:#080809;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:14px 32px}
+.btn-pri:hover{background:#d4f755;transform:translateY(-1px);box-shadow:0 8px 28px rgba(200,245,66,.22)}
+.btn-pri:disabled{opacity:.35;transform:none;cursor:not-allowed;box-shadow:none}
+
+/* ---- Steps ---- */
+.step{display:none}.step.active{display:block}
+
+/* ---- Loading ---- */
+.loading{display:none;text-align:center;padding:80px 0}
+.loading.active{display:block}
+.ring{width:60px;height:60px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .75s linear infinite;margin:0 auto 28px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-title{font-family:'Bebas Neue',sans-serif;font-size:40px;letter-spacing:.12em;color:var(--accent)}
+.load-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.15em;margin-top:6px}
+.load-items{margin:36px auto 0;max-width:300px;text-align:left}
+.li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted);opacity:0;transition:opacity .4s,color .4s}
+.li.done{color:var(--text);opacity:1}
+.li .ld{width:6px;height:6px;border-radius:50%;background:var(--border);transition:background .4s;flex-shrink:0}
+.li.done .ld{background:var(--accent)}
+
+/* ---- Results ---- */
+.results{display:none}.results.active{display:block}
+.res-hdr{text-align:center;margin-bottom:48px;animation:fadeD .6s ease both}
+.res-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(56px,11vw,96px);letter-spacing:.06em;background:linear-gradient(130deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* Macro tiles */
+.macro-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:14px}
+.mtile{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px 18px;text-align:center;animation:fadeU .5s ease both}
+.mtile.cal-tile{grid-column:1/-1;background:linear-gradient(130deg,rgba(200,245,66,.07),rgba(66,245,200,.04));border-color:rgba(200,245,66,.22);padding:28px}
+.tnum{font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:.02em;line-height:1}
+.cal-tile .tnum{font-size:80px;color:var(--accent)}
+.tunit{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-top:3px}
+.tlabel{font-size:12px;color:var(--text2);margin-top:5px;font-weight:500}
+
+/* Donut chart */
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;animation:fadeU .5s ease both;display:flex;align-items:center;gap:24px}
+.donut-wrap{flex-shrink:0;position:relative;width:110px;height:110px}
+.donut-wrap svg{transform:rotate(-90deg)}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.donut-cnum{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--text);letter-spacing:.03em;line-height:1}
+.donut-clbl{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
+.donut-legend{display:flex;flex-direction:column;gap:10px;flex:1}
+.dl-row{display:flex;align-items:center;gap:8px;font-size:12px}
+.dl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dl-name{color:var(--text2);flex:1}
+.dl-pct{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600}
+
+/* Timeline chart */
+.timeline-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:14px;animation:fadeU .5s ease both}
+.timeline-card h3{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.08em;color:var(--text2);margin-bottom:18px}
+.tl-chart{position:relative;height:120px}
+canvas#tlCanvas{width:100%;height:120px}
+
+/* Guardrails */
+.guard-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:14px}
+.gtile{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 16px;animation:fadeU .5s ease both}
+.gt-ico{font-size:20px;margin-bottom:7px}
+.gt-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
+.gt-val{font-size:18px;font-weight:600;color:var(--accent2)}
+.gt-note{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* Meal breakdown */
+.meal-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:14px;animation:fadeU .5s ease both}
+.meal-hdr{padding:18px 24px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.meal-hdr h3{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.08em;color:var(--text2)}
+.meal-selector{display:flex;gap:5px}
+.ms-btn{padding:5px 12px;border-radius:100px;border:1px solid var(--border);background:transparent;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);cursor:pointer;transition:all .2s}
+.ms-btn.active{background:var(--accent);border-color:var(--accent);color:#080809;font-weight:700}
+.meal-rows{padding:0 24px 8px}
+.meal-row{display:grid;grid-template-columns:auto 1fr repeat(4,auto);gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border)}
+.meal-row:last-child{border-bottom:none}
+.meal-num{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--accent);opacity:.3;letter-spacing:.02em;min-width:28px}
+.meal-name{font-size:13px;color:var(--text2)}
+.meal-macro{text-align:center}
+.mm-val{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.02em}
+.mm-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
+
+/* Analysis cards */
+.acard{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:12px;animation:fadeU .5s ease both}
+.acard h3{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.08em;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.acard h3 span.icon{font-size:18px}
+.abody{font-size:14px;line-height:1.85;color:#b8b8b2;white-space:pre-wrap}
+
+/* Food examples */
+.food-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:12px;animation:fadeU .5s ease both}
+.food-hdr{padding:18px 24px 14px;border-bottom:1px solid var(--border)}
+.food-hdr h3{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.08em;color:var(--accent2)}
+.food-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.food-item{padding:14px 24px;border-bottom:1px solid var(--border);border-right:1px solid var(--border)}
+.food-item:nth-child(even){border-right:none}
+.fi-emoji{font-size:20px;margin-bottom:4px}
+.fi-name{font-size:13px;color:var(--text);font-weight:500;margin-bottom:2px}
+.fi-macros{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted)}
+
+/* Action bar */
+.action-bar{display:flex;gap:10px;margin:24px 0;flex-wrap:wrap}
+.act-btn{display:flex;align-items:center;gap:8px;padding:11px 20px;border-radius:100px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .2s}
+.act-btn:hover{border-color:var(--accent);color:var(--text)}
+.act-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.act-btn.copied{border-color:var(--accent);color:var(--accent);background:rgba(200,245,66,.07)}
+
+/* Disclaimer */
+.disclaimer{background:rgba(245,167,66,.05);border:1px solid rgba(245,167,66,.18);border-radius:12px;padding:18px 22px;margin-top:20px;font-size:13px;color:var(--warn);line-height:1.75;font-style:italic;animation:fadeU .5s ease both}
+
+.reset-btn{display:block;margin:40px auto 0;padding:13px 32px;background:transparent;border:1px solid var(--border);border-radius:100px;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .2s}
+.reset-btn:hover{border-color:var(--text);color:var(--text)}
+
+.err{background:rgba(245,80,80,.08);border:1px solid rgba(245,80,80,.25);border-radius:10px;padding:13px 17px;font-size:13px;color:var(--danger);margin-top:14px;display:none}
+.err.show{display:block}
+.cond-group-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.22em;color:var(--accent2);text-transform:uppercase;margin-bottom:9px;margin-top:4px}
+
+/* Animations */
+@keyframes fadeD{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeU{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---- Responsive ---- */
+@media(max-width:600px){
+  .fg.c2,.fg.c3{grid-template-columns:1fr}
+  .macro-grid{grid-template-columns:1fr 1fr}
+  .cal-tile{grid-column:1/-1}
+  .guard-grid{grid-template-columns:1fr 1fr}
+  .chart-row{grid-template-columns:1fr}
+  .food-grid{grid-template-columns:1fr}
+  .food-item{border-right:none}
+  .meal-row{grid-template-columns:auto 1fr repeat(2,auto)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- Header -->
+<div class="hdr">
+  <div class="logo">MACROS</div>
+  <div class="tagline">Precision Nutrition Engine · AI-Powered</div>
+  <div class="unit-toggle">
+    <button class="ut-btn active" id="utImp" onclick="setUnits('imperial')">Imperial</button>
+    <button class="ut-btn" id="utMet" onclick="setUnits('metric')">Metric</button>
+  </div>
+</div>
+
+<!-- Progress -->
+<div class="prog-wrap" id="progWrap">
+  <div class="prog-labels">
+    <span class="prog-lbl active" id="pl0">Stats</span>
+    <span class="prog-lbl" id="pl1">Physique</span>
+    <span class="prog-lbl" id="pl2">Activity</span>
+    <span class="prog-lbl" id="pl3">Diet</span>
+    <span class="prog-lbl" id="pl4">Health</span>
+  </div>
+  <div class="prog-track">
+    <div class="prog-step cur" id="ps0"></div>
+    <div class="prog-step" id="ps1"></div>
+    <div class="prog-step" id="ps2"></div>
+    <div class="prog-step" id="ps3"></div>
+    <div class="prog-step" id="ps4"></div>
+  </div>
+</div>
+
+<!-- STEP 0: Stats -->
+<div class="step active" id="step0">
+  <div class="sec-chip">01 / 05</div>
+  <div class="sec-title">Personal Stats</div>
+  <p class="sec-desc">Your body data — used only to compute your plan, never stored anywhere.</p>
+
+  <div class="card privacy-card">
+    <div class="priv-row">
+      <div class="priv-icon">🔒</div>
+      <div class="priv-text">Some questions are health-related — not to be invasive, but to keep your calorie, protein, sodium, and hydration recommendations <strong>safe for your body</strong>. Skip anything you're uncomfortable with; recommendations will be more conservative. This tool provides general educational guidance and does not replace medical advice.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="fg c3">
+      <div class="field">
+        <label>Current Weight</label>
+        <div class="input-wrap">
+          <input type="number" id="weight" placeholder="185">
+          <span class="input-suffix" id="wUnit">lbs</span>
+        </div>
+      </div>
+      <div class="field">
+        <label id="heightLbl">Height</label>
+        <div class="input-wrap" id="heightImperial">
+          <input type="text" id="heightFt" placeholder='5\'10"'>
+        </div>
+        <div style="display:none" id="heightMetric" class="fg c2" style="gap:8px;margin-bottom:0">
+          <div class="input-wrap"><input type="number" id="heightCm" placeholder="177"><span class="input-suffix">cm</span></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Age</label>
+        <input type="number" id="age" placeholder="28" min="13" max="99">
+      </div>
+    </div>
+
+    <div class="fg c2">
+      <div class="field">
+        <label>Biological Sex</label>
+        <div class="pill-grp" id="sex">
+          <div class="pill" data-val="male">Male</div>
+          <div class="pill" data-val="female">Female</div>
+          <div class="pill" data-val="prefer not to say">Prefer not to say</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Goal Weight <span style="color:var(--muted)">(optional)</span></label>
+        <div class="input-wrap">
+          <input type="number" id="goalWeight" placeholder="165">
+          <span class="input-suffix" id="gwUnit">lbs</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="fg c2" style="margin-top:4px">
+      <div class="field">
+        <label>Est. Body Fat % <span style="color:var(--muted)">(optional)</span></label>
+        <div class="input-wrap">
+          <input type="number" id="bodyFat" placeholder="22" min="3" max="60">
+          <span class="input-suffix">%</span>
+        </div>
+        <div class="field-note">Leave blank — AI will estimate</div>
+      </div>
+      <div class="field">
+        <label>Main Goal</label>
+        <div class="pill-grp" id="goal">
+          <div class="pill" data-val="lose body fat">Lose Fat</div>
+          <div class="pill" data-val="lose fat while preserving muscle">Lose Fat + Keep Muscle</div>
+          <div class="pill" data-val="maintain weight and body composition">Maintain</div>
+          <div class="pill" data-val="build muscle">Build Muscle</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="conf-wrap" id="conf0">
+    <span class="conf-label">Confidence</span>
+    <div class="conf-bar-bg"><div class="conf-bar-fill" id="confFill" style="width:0%"></div></div>
+    <span class="conf-val" id="confVal">0%</span>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-pri" onclick="goTo(1)">Next →</button>
+  </div>
+</div>
+
+<!-- STEP 1: Physique -->
+<div class="step" id="step1">
+  <div class="sec-chip">02 / 05</div>
+  <div class="sec-title">Physique Reference</div>
+  <p class="sec-desc">Optional but powerful. Helps the AI translate a goal body type to your exact frame and give you a realistic target.</p>
+
+  <div class="card">
+    <div class="fg c1">
+      <div class="field">
+        <label>Describe Your Goal Physique</label>
+        <textarea id="physiqueRef" placeholder="e.g. 'Similar to Chris Hemsworth in Thor — lean and muscular but not competition-level. Around 10–12% body fat. I just want to look athletic with my shirt off, not huge.'"></textarea>
+        <div class="field-note">Name a public figure, describe a body fat range, or just describe the aesthetic you're going for.</div>
+      </div>
+    </div>
+    <div class="fg c1" style="margin-top:4px">
+      <div class="field">
+        <label>Estimated Body Fat of Reference <span style="color:var(--muted)">(optional)</span></label>
+        <div class="input-wrap" style="max-width:200px">
+          <input type="number" id="refBF" placeholder="10" min="3" max="40">
+          <span class="input-suffix">%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="goTo(0)">← Back</button>
+    <button class="btn btn-pri" onclick="goTo(2)">Next →</button>
+  </div>
+</div>
+
+<!-- STEP 2: Activity -->
+<div class="step" id="step2">
+  <div class="sec-chip">03 / 05</div>
+  <div class="sec-title">Activity Level</div>
+  <p class="sec-desc">The more honest detail you give here, the more accurate your calorie target will be. Describe your actual week, not your ideal one.</p>
+
+  <div class="card">
+    <div class="card-title">Fitness Tracker</div>
+    <div class="pill-grp" id="tracker">
+      <div class="pill" data-val="Apple Watch">Apple Watch</div>
+      <div class="pill" data-val="Garmin">Garmin</div>
+      <div class="pill" data-val="Fitbit">Fitbit</div>
+      <div class="pill" data-val="WHOOP">WHOOP</div>
+      <div class="pill" data-val="Samsung Galaxy Watch">Samsung Watch</div>
+      <div class="pill" data-val="Apple Health / Google Fit (no wearable)">Health App Only</div>
+      <div class="pill" data-val="no fitness tracker">No Tracker</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Weekly Activity Description</div>
+    <div class="fg c1">
+      <div class="field">
+        <textarea id="activityDesc" style="min-height:130px" placeholder="e.g. 'Office job — sitting 7–8 hrs/day. Walk to lunch, maybe 3,000 steps. Hit the gym 4x/week: 50 min strength training + 20 min treadmill. Occasional weekend hike. Average probably 8,000 steps/day.'"></textarea>
+        <div class="field-note">Include: job type, sitting/standing hours, gym frequency, cardio, estimated daily steps. If you have tracker data, paste the weekly summary here.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="goTo(1)">← Back</button>
+    <button class="btn btn-pri" onclick="goTo(3)">Next →</button>
+  </div>
+</div>
+
+<!-- STEP 3: Diet Preferences -->
+<div class="step" id="step3">
+  <div class="sec-chip">04 / 05</div>
+  <div class="sec-title">Diet & Preferences</div>
+  <p class="sec-desc">Tailors your food examples and macro split to how you actually eat.</p>
+
+  <div class="card">
+    <div class="card-title">Dietary Style</div>
+    <div class="pill-grp" id="dietType">
+      <div class="pill" data-val="omnivore (no restrictions)">Omnivore</div>
+      <div class="pill" data-val="vegetarian">Vegetarian</div>
+      <div class="pill" data-val="vegan">Vegan</div>
+      <div class="pill" data-val="keto / very low carb">Keto</div>
+      <div class="pill" data-val="Mediterranean">Mediterranean</div>
+      <div class="pill" data-val="paleo">Paleo</div>
+      <div class="pill" data-val="no specific diet">No Preference</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Food Allergies / Intolerances</div>
+    <div class="pill-grp" id="allergies">
+      <div class="cpill" data-val="dairy"><span class="dot"></span>Dairy</div>
+      <div class="cpill" data-val="gluten"><span class="dot"></span>Gluten</div>
+      <div class="cpill" data-val="nuts"><span class="dot"></span>Nuts</div>
+      <div class="cpill" data-val="eggs"><span class="dot"></span>Eggs</div>
+      <div class="cpill" data-val="shellfish"><span class="dot"></span>Shellfish</div>
+      <div class="cpill" data-val="soy"><span class="dot"></span>Soy</div>
+      <div class="cpill" data-val="none"><span class="dot"></span>None</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Meals Per Day</div>
+    <div class="pill-grp" id="mealFreq">
+      <div class="pill" data-val="2">2 meals</div>
+      <div class="pill" data-val="3">3 meals</div>
+      <div class="pill" data-val="4">4 meals</div>
+      <div class="pill" data-val="5">5 meals</div>
+      <div class="pill" data-val="6">6 meals</div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="goTo(2)">← Back</button>
+    <button class="btn btn-pri" onclick="goTo(4)">Next →</button>
+  </div>
+</div>
+
+<!-- STEP 4: Health -->
+<div class="step" id="step4">
+  <div class="sec-chip">05 / 05</div>
+  <div class="sec-title">Health Considerations</div>
+  <p class="sec-desc">Applies safety guardrails to your plan. Select all that apply — or skip entirely.</p>
+
+  <div class="card">
+    <div class="card-title">Medical Conditions — Select all that apply</div>
+
+    <div class="cond-group-label">❤️ Cardiovascular</div>
+    <div class="pill-grp cond-group" id="conditions">
+      <div class="cpill" data-val="hypertension (high blood pressure)"><span class="dot"></span>Hypertension</div>
+      <div class="cpill" data-val="hypotension (low blood pressure)"><span class="dot"></span>Hypotension</div>
+      <div class="cpill" data-val="heart disease / coronary artery disease"><span class="dot"></span>Heart Disease / CAD</div>
+      <div class="cpill" data-val="heart failure / congestive heart failure"><span class="dot"></span>Heart Failure / CHF</div>
+      <div class="cpill" data-val="atrial fibrillation (AFib)"><span class="dot"></span>AFib</div>
+      <div class="cpill" data-val="high cholesterol / hyperlipidemia"><span class="dot"></span>High Cholesterol</div>
+      <div class="cpill" data-val="history of stroke or TIA"><span class="dot"></span>Stroke / TIA History</div>
+      <div class="cpill" data-val="peripheral artery disease"><span class="dot"></span>Peripheral Artery Disease</div>
+    </div>
+
+    <div class="cond-group-label" style="margin-top:18px">🩸 Metabolic & Endocrine</div>
+    <div class="pill-grp cond-group">
+      <div class="cpill" data-val="type 1 diabetes"><span class="dot"></span>Type 1 Diabetes</div>
+      <div class="cpill" data-val="type 2 diabetes / insulin resistance"><span class="dot"></span>Type 2 Diabetes</div>
+      <div class="cpill" data-val="prediabetes"><span class="dot"></span>Prediabetes</div>
+      <div class="cpill" data-val="hypothyroidism (underactive thyroid)"><span class="dot"></span>Hypothyroidism</div>
+      <div class="cpill" data-val="hyperthyroidism (overactive thyroid)"><span class="dot"></span>Hyperthyroidism</div>
+      <div class="cpill" data-val="PCOS (polycystic ovary syndrome)"><span class="dot"></span>PCOS</div>
+      <div class="cpill" data-val="metabolic syndrome"><span class="dot"></span>Metabolic Syndrome</div>
+      <div class="cpill" data-val="obesity / clinically elevated BMI"><span class="dot"></span>Clinical Obesity</div>
+      <div class="cpill" data-val="adrenal insufficiency / Addison's disease"><span class="dot"></span>Adrenal Insufficiency</div>
+      <div class="cpill" data-val="Cushing's syndrome"><span class="dot"></span>Cushing's Syndrome</div>
+    </div>
+
+    <div class="cond-group-label" style="margin-top:18px">🫁 Digestive & Gut</div>
+    <div class="pill-grp cond-group">
+      <div class="cpill" data-val="irritable bowel syndrome (IBS)"><span class="dot"></span>IBS</div>
+      <div class="cpill" data-val="GERD / acid reflux"><span class="dot"></span>GERD / Acid Reflux</div>
+      <div class="cpill" data-val="Crohn's disease"><span class="dot"></span>Crohn's Disease</div>
+      <div class="cpill" data-val="ulcerative colitis"><span class="dot"></span>Ulcerative Colitis</div>
+      <div class="cpill" data-val="celiac disease"><span class="dot"></span>Celiac Disease</div>
+      <div class="cpill" data-val="non-alcoholic fatty liver disease (NAFLD)"><span class="dot"></span>NAFLD</div>
+      <div class="cpill" data-val="gallbladder disease / gallstones"><span class="dot"></span>Gallbladder Disease</div>
+      <div class="cpill" data-val="gastroparesis"><span class="dot"></span>Gastroparesis</div>
+      <div class="cpill" data-val="pancreatitis"><span class="dot"></span>Pancreatitis</div>
+    </div>
+
+    <div class="cond-group-label" style="margin-top:18px">🫘 Kidney & Urinary</div>
+    <div class="pill-grp cond-group">
+      <div class="cpill" data-val="chronic kidney disease (CKD)"><span class="dot"></span>Chronic Kidney Disease</div>
+      <div class="cpill" data-val="kidney stones (history of)"><span class="dot"></span>Kidney Stones</div>
+      <div class="cpill" data-val="on dialysis"><span class="dot"></span>On Dialysis</div>
+    </div>
+
+    <div class="cond-group-label" style="margin-top:18px">🦴 Musculoskeletal</div>
+    <div class="pill-grp cond-group">
+      <div class="cpill" data-val="osteoporosis or low bone density"><span class="dot"></span>Osteoporosis</div>
+      <div class="cpill" data-val="rheumatoid arthritis"><span class="dot"></span>Rheumatoid Arthritis</div>
+      <div class="cpill" data-val="osteoarthritis"><span class="dot"></span>Osteoarthritis</div>
+      <div class="cpill" data-val="fibromyalgia"><span class="dot"></span>Fibromyalgia</div>
+      <div class="cpill" data-val="gout (hyperuricemia)"><span class="dot"></span>Gout</div>
+    </div>
+
+    <div class="cond-group-label" style="margin-top:18px">🧠 Neurological & Mental Health</div>
+    <div class="pill-grp cond-group">
+      <div class="cpill" data-val="anxiety disorder"><span class="dot"></span>Anxiety</div>
+      <div class="cpill" data-val="depression"><span class="dot"></span>Depression</div>
+      <div class="cpill" data-val="binge eating disorder or history of disordered eating"><span class="dot"></span>Disordered Eating History</div>
+      <div class="cpill" data-val="migraines / chronic headaches"><span class="dot"></span>Migraines</div>
+      <div class="cpill" data-val="epilepsy / seizure disorder"><span class="dot"></span>Epilepsy</div>
+      <div class="cpill" data-val="ADHD"><span class="dot"></span>ADHD</div>
+    </div>
+
+    <div class="cond-group-label" style="margin-top:18px">💊 Medications</div>
+    <div class="pill-grp cond-group">
+      <div class="cpill" data-val="on diuretics (water pills)"><span class="dot"></span>Diuretics</div>
+      <div class="cpill" data-val="on corticosteroids (e.g. prednisone)"><span class="dot"></span>Corticosteroids</div>
+      <div class="cpill" data-val="on GLP-1 medication (e.g. Ozempic, Wegovy, Mounjaro)"><span class="dot"></span>GLP-1 (Ozempic / Wegovy)</div>
+      <div class="cpill" data-val="on blood thinners (anticoagulants)"><span class="dot"></span>Blood Thinners</div>
+      <div class="cpill" data-val="on statins (cholesterol medication)"><span class="dot"></span>Statins</div>
+      <div class="cpill" data-val="on insulin"><span class="dot"></span>Insulin</div>
+      <div class="cpill" data-val="on immunosuppressants"><span class="dot"></span>Immunosuppressants</div>
+    </div>
+
+    <div class="cond-group-label" style="margin-top:18px">⚡ Other Conditions</div>
+    <div class="pill-grp cond-group">
+      <div class="cpill" data-val="cancer (active or in remission)"><span class="dot"></span>Cancer / In Remission</div>
+      <div class="cpill" data-val="anemia / iron deficiency"><span class="dot"></span>Anemia / Iron Deficiency</div>
+      <div class="cpill" data-val="sleep apnea"><span class="dot"></span>Sleep Apnea</div>
+      <div class="cpill" data-val="lupus or autoimmune condition"><span class="dot"></span>Lupus / Autoimmune</div>
+      <div class="cpill" data-val="HIV / immunocompromised"><span class="dot"></span>HIV / Immunocompromised</div>
+      <div class="cpill" data-val="post-bariatric surgery"><span class="dot"></span>Post-Bariatric Surgery</div>
+      <div class="cpill" data-val="pregnant or recently postpartum"><span class="dot"></span>Pregnant / Postpartum</div>
+      <div class="cpill" data-val="menopause or perimenopause"><span class="dot"></span>Menopause / Perimenopause</div>
+    </div>
+
+    <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border)">
+      <div class="pill-grp cond-group" style="margin-bottom:14px">
+        <div class="cpill" data-val="none"><span class="dot"></span>None of the above</div>
+        <div class="cpill" data-val="prefer not to say"><span class="dot"></span>Prefer Not to Say</div>
+      </div>
+      <div class="field">
+        <label>Other — describe any condition not listed</label>
+        <textarea id="condOther" placeholder="e.g. 'Hashimoto's thyroiditis, on levothyroxine' or 'recovering from ACL surgery'" style="min-height:72px;margin-top:6px"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Injuries & Physical Limitations — Select all that apply</div>
+
+    <div class="cond-group-label">🦴 Spine & Back</div>
+    <div class="pill-grp inj-group">
+      <div class="cpill" data-val="herniated disc / slipped disc"><span class="dot"></span>Herniated Disc</div>
+      <div class="cpill" data-val="spinal stenosis"><span class="dot"></span>Spinal Stenosis</div>
+      <div class="cpill" data-val="spinal cord injury (partial or full)"><span class="dot"></span>Spinal Cord Injury</div>
+      <div class="cpill" data-val="scoliosis"><span class="dot"></span>Scoliosis</div>
+      <div class="cpill" data-val="lower back injury / chronic lower back pain"><span class="dot"></span>Lower Back Injury</div>
+      <div class="cpill" data-val="neck injury / cervical spine issue"><span class="dot"></span>Neck Injury</div>
+      <div class="cpill" data-val="vertebral compression fracture"><span class="dot"></span>Compression Fracture</div>
+    </div>
+
+    <div class="cond-group-label" style="margin-top:18px">🦵 Lower Body</div>
+    <div class="pill-grp inj-group">
+      <div class="cpill" data-val="ACL tear or reconstruction (knee)"><span class="dot"></span>ACL Tear / Reconstruction</div>
+      <div class="cpill" data-val="MCL / PCL knee injury"><span class="dot"></span>MCL / PCL Injury</div>
+      <div class="cpill" data-val="meniscus tear (knee)"><span class="dot"></span>Meniscus Tear</div>
+      <div class="cpill" data-val="knee replacement"><span class="dot"></span>Knee Replacement</div>
+      <div class="cpill" data-val="hip replacement"><span class="dot"></span>Hip Replacement</div>
+      <div class="cpill" data-val="hip labral tear"><span class="dot"></span>Hip Labral Tear</div>
+      <div class="cpill" data-val="broken / fractured foot or toe"><span class="dot"></span>Broken Foot / Toe</div>
+      <div class="cpill" data-val="broken / fractured leg (tibia or fibula)"><span class="dot"></span>Broken Leg</div>
+      <div class="cpill" data-val="Achilles tendon injury or rupture"><span class="dot"></span>Achilles Injury</div>
+      <div class="cpill" data-val="plantar fasciitis"><span class="dot"></span>Plantar Fasciitis</div>
+      <div class="cpill" data-val="ankle sprain or instability"><span class="dot"></span>Ankle Sprain / Instability</div>
+      <div class="cpill" data-val="shin splints"><span class="dot"></span>Shin Splints</div>
+      <div class="cpill" data-val="stress fracture (lower limb)"><span class="dot"></span>Stress Fracture</div>
+      <div class="cpill" data-val="lower limb amputation"><span class="dot"></span>Lower Limb Amputation</div>
+    </div>
+
+    <div class="cond-group-label" style="margin-top:18px">💪 Upper Body</div>
+    <div class="pill-grp inj-group">
+      <div class="cpill" data-val="rotator cuff tear or injury (shoulder)"><span class="dot"></span>Rotator Cuff Tear</div>
+      <div class="cpill" data-val="shoulder labral tear / SLAP tear"><span class="dot"></span>Shoulder Labral Tear</div>
+      <div class="cpill" data-val="shoulder dislocation or instability"><span class="dot"></span>Shoulder Instability</div>
+      <div class="cpill" data-val="broken collarbone (clavicle fracture)"><span class="dot"></span>Broken Collarbone</div>
+      <div class="cpill" data-val="broken arm (humerus, radius, or ulna)"><span class="dot"></span>Broken Arm</div>
+      <div class="cpill" data-val="broken wrist or hand"><span class="dot"></span>Broken Wrist / Hand</div>
+      <div class="cpill" data-val="elbow injury / tennis elbow / golfer's elbow"><span class="dot"></span>Elbow Injury</div>
+      <div class="cpill" data-val="carpal tunnel syndrome"><span class="dot"></span>Carpal Tunnel</div>
+      <div class="cpill" data-val="upper limb amputation"><span class="dot"></span>Upper Limb Amputation</div>
+    </div>
+
+    <div class="cond-group-label" style="margin-top:18px">👁️ Sensory & Neurological</div>
+    <div class="pill-grp inj-group">
+      <div class="cpill" data-val="blindness or severe visual impairment"><span class="dot"></span>Blind / Severe Vision Loss</div>
+      <div class="cpill" data-val="deafness or severe hearing impairment"><span class="dot"></span>Deaf / Severe Hearing Loss</div>
+      <div class="cpill" data-val="traumatic brain injury (TBI)"><span class="dot"></span>Traumatic Brain Injury (TBI)</div>
+      <div class="cpill" data-val="concussion (recent or post-concussion syndrome)"><span class="dot"></span>Concussion / Post-Concussion</div>
+      <div class="cpill" data-val="nerve damage / peripheral neuropathy"><span class="dot"></span>Nerve Damage / Neuropathy</div>
+      <div class="cpill" data-val="balance disorder or vertigo"><span class="dot"></span>Balance Disorder / Vertigo</div>
+    </div>
+
+    <div class="cond-group-label" style="margin-top:18px">🫀 Organ & Surgical</div>
+    <div class="pill-grp inj-group">
+      <div class="cpill" data-val="organ transplant recipient"><span class="dot"></span>Organ Transplant</div>
+      <div class="cpill" data-val="recent major surgery (within 6 months)"><span class="dot"></span>Recent Major Surgery</div>
+      <div class="cpill" data-val="chronic pain condition"><span class="dot"></span>Chronic Pain</div>
+      <div class="cpill" data-val="burn injury (significant)"><span class="dot"></span>Burn Injury</div>
+      <div class="cpill" data-val="hernia (inguinal, umbilical, or hiatal)"><span class="dot"></span>Hernia</div>
+    </div>
+
+    <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border)">
+      <div class="pill-grp inj-group" style="margin-bottom:14px">
+        <div class="cpill" data-val="no injuries or physical limitations"><span class="dot"></span>No Injuries / Limitations</div>
+      </div>
+      <div class="field">
+        <label>Other injury or limitation not listed</label>
+        <textarea id="injuryOther" placeholder="e.g. 'Torn hamstring, currently in physical therapy' or 'Missing right leg below the knee, use a prosthetic'" style="min-height:72px;margin-top:6px"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Fluid Restriction</div>
+    <div class="pill-grp" id="fluidRestrict">
+      <div class="pill" data-val="yes — doctor has advised fluid restriction">Yes, doctor-advised</div>
+      <div class="pill" data-val="no">No</div>
+    </div>
+  </div>
+
+  <div class="err" id="errMsg"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="goTo(3)">← Back</button>
+    <button class="btn btn-pri" id="genBtn" onclick="generate()">Generate My Plan →</button>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="loading" id="loadingScreen">
+  <div class="ring"></div>
+  <div class="load-title">CALCULATING</div>
+  <div class="load-sub">Building your personalized plan…</div>
+  <div class="load-items">
+    <div class="li" id="li0"><span class="ld"></span>Estimating body composition</div>
+    <div class="li" id="li1"><span class="ld"></span>Analyzing physique reference</div>
+    <div class="li" id="li2"><span class="ld"></span>Calculating activity multiplier</div>
+    <div class="li" id="li3"><span class="ld"></span>Setting macro targets</div>
+    <div class="li" id="li4"><span class="ld"></span>Applying safety guardrails</div>
+    <div class="li" id="li5"><span class="ld"></span>Building meal breakdown</div>
+    <div class="li" id="li6"><span class="ld"></span>Generating food examples</div>
+  </div>
+</div>
+
+<!-- Results -->
+<div class="results" id="resultsScreen">
+
+  <div class="res-hdr">
+    <div class="res-title">YOUR PLAN</div>
+    <div class="tagline">Personalized · AI-Generated · Evidence-Based</div>
+  </div>
+
+  <!-- Action bar -->
+  <div class="action-bar">
+    <button class="act-btn" id="copyBtn" onclick="copyMacros()">
+      <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+      Copy Macros
+    </button>
+    <button class="act-btn" onclick="printPlan()">
+      <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Print / Save PDF
+    </button>
+  </div>
+
+  <!-- Calories + macros -->
+  <div class="macro-grid" id="macroGrid"></div>
+
+  <!-- Donut + timeline -->
+  <div class="chart-row">
+    <div class="chart-card" id="donutCard">
+      <div class="donut-wrap">
+        <svg width="110" height="110" viewBox="0 0 110 110" id="donutSvg"></svg>
+        <div class="donut-center">
+          <div class="donut-cnum" id="donutCal"></div>
+          <div class="donut-clbl">kcal</div>
+        </div>
+      </div>
+      <div class="donut-legend" id="donutLegend"></div>
+    </div>
+    <div class="timeline-card">
+      <h3>Weight Timeline</h3>
+      <div class="tl-chart"><canvas id="tlCanvas"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Guardrails -->
+  <div class="guard-grid" id="guardGrid"></div>
+
+  <!-- Meal breakdown -->
+  <div class="meal-card" id="mealCard">
+    <div class="meal-hdr">
+      <h3>Meal Breakdown</h3>
+      <div class="meal-selector" id="mealSelector"></div>
+    </div>
+    <div class="meal-rows" id="mealRows"></div>
+  </div>
+
+  <!-- Food examples -->
+  <div class="food-card" id="foodCard">
+    <div class="food-hdr"><h3>What This Looks Like in Food</h3></div>
+    <div class="food-grid" id="foodGrid"></div>
+  </div>
+
+  <!-- Analysis sections -->
+  <div id="analysisCards"></div>
+
+  <div class="disclaimer" id="disclaimerBlock"></div>
+  <button class="reset-btn" onclick="reset()">← Start Over</button>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ---- State ----
+let step = 0;
+const STEPS = 5;
+let units = 'imperial';
+const sel = { sex:null, goal:null, tracker:null, dietType:null, mealFreq:null, fluidRestrict:null, conditions:[], allergies:[], injuries:[] };
+let resultData = {};
+
+// ---- Unit toggle ----
+function setUnits(u) {
+  units = u;
+  document.getElementById('utImp').classList.toggle('active', u==='imperial');
+  document.getElementById('utMet').classList.toggle('active', u==='metric');
+  const wU = u==='imperial'?'lbs':'kg';
+  document.getElementById('wUnit').textContent = wU;
+  document.getElementById('gwUnit').textContent = wU;
+  document.getElementById('heightImperial').style.display = u==='imperial'?'block':'none';
+  document.getElementById('heightMetric').style.display = u==='metric'?'grid':'none';
+}
+
+// ---- Pills ----
+function setupPills(id, key, multi=false) {
+  document.querySelectorAll(`#${id} .pill, #${id} .cpill`).forEach(p => {
+    p.addEventListener('click', () => {
+      const val = p.dataset.val;
+      if (!multi) {
+        p.closest(`#${id}`).querySelectorAll('.pill,.cpill').forEach(x=>x.classList.remove('sel'));
+        p.classList.add('sel');
+        sel[key] = val;
+      } else {
+        if (val==='none' || val==='prefer not to say') {
+          p.closest(`#${id}`).querySelectorAll('.pill,.cpill').forEach(x=>x.classList.remove('sel'));
+          p.classList.add('sel');
+          sel[key] = [val];
+        } else {
+          p.closest(`#${id}`).querySelectorAll('[data-val="none"],[data-val="prefer not to say"]').forEach(x=>x.classList.remove('sel'));
+          sel[key] = (sel[key]||[]).filter(c=>c!=='none'&&c!=='prefer not to say');
+          p.classList.toggle('sel');
+          if (p.classList.contains('sel')) sel[key].push(val);
+          else sel[key] = (sel[key]||[]).filter(c=>c!==val);
+        }
+      }
+      if (id==='sex'||id==='goal'||id==='bodyFat') updateConfidence();
+    });
+  });
+}
+
+setupPills('sex','sex');
+setupPills('goal','goal');
+setupPills('tracker','tracker');
+setupPills('dietType','dietType');
+setupPills('mealFreq','mealFreq');
+setupPills('fluidRestrict','fluidRestrict');
+// Conditions: multi-select across all .cond-group elements
+document.querySelectorAll('.cond-group .cpill').forEach(p => {
+  p.addEventListener('click', () => {
+    const val = p.dataset.val;
+    if (val === 'none' || val === 'prefer not to say') {
+      document.querySelectorAll('.cond-group .cpill').forEach(x => x.classList.remove('sel'));
+      p.classList.add('sel');
+      sel.conditions = [val];
+    } else {
+      document.querySelectorAll('.cond-group [data-val="none"], .cond-group [data-val="prefer not to say"]').forEach(x => x.classList.remove('sel'));
+      sel.conditions = (sel.conditions||[]).filter(c => c !== 'none' && c !== 'prefer not to say');
+      p.classList.toggle('sel');
+      if (p.classList.contains('sel')) sel.conditions.push(val);
+      else sel.conditions = (sel.conditions||[]).filter(c => c !== val);
+    }
+  });
+});
+
+// Injuries: multi-select across all .inj-group elements
+document.querySelectorAll('.inj-group .cpill').forEach(p => {
+  p.addEventListener('click', () => {
+    const val = p.dataset.val;
+    if (val === 'no injuries or physical limitations') {
+      document.querySelectorAll('.inj-group .cpill').forEach(x => x.classList.remove('sel'));
+      p.classList.add('sel');
+      sel.injuries = [val];
+    } else {
+      document.querySelectorAll('.inj-group [data-val="no injuries or physical limitations"]').forEach(x => x.classList.remove('sel'));
+      sel.injuries = (sel.injuries||[]).filter(c => c !== 'no injuries or physical limitations');
+      p.classList.toggle('sel');
+      if (p.classList.contains('sel')) sel.injuries.push(val);
+      else sel.injuries = (sel.injuries||[]).filter(c => c !== val);
+    }
+  });
+});
+setupPills('allergies','allergies',true);
+
+// update confidence on input
+['weight','height','age','bodyFat','goalWeight'].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.addEventListener('input', updateConfidence);
+});
+
+function updateConfidence() {
+  let score = 0;
+  if(document.getElementById('weight').value) score+=20;
+  if(document.getElementById('heightFt').value || document.getElementById('heightCm').value) score+=15;
+  if(document.getElementById('age').value) score+=10;
+  if(sel.sex) score+=10;
+  if(sel.goal) score+=10;
+  if(document.getElementById('bodyFat').value) score+=15;
+  if(document.getElementById('goalWeight').value) score+=10;
+  if(document.getElementById('physiqueRef').value) score+=5;
+  if(document.getElementById('activityDesc').value) score+=5;
+  const pct = Math.min(score, 100);
+  document.getElementById('confFill').style.width = pct+'%';
+  document.getElementById('confVal').textContent = pct+'%';
+}
+
+// ---- Navigation ----
+function goTo(n) {
+  document.getElementById(`step${step}`).classList.remove('active');
+  step = n;
+  document.getElementById(`step${step}`).classList.add('active');
+  updateProg();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateProg() {
+  const labels = ['Stats','Physique','Activity','Diet','Health'];
+  for(let i=0;i<STEPS;i++){
+    const ps = document.getElementById(`ps${i}`);
+    const pl = document.getElementById(`pl${i}`);
+    ps.className = 'prog-step';
+    pl.className = 'prog-lbl';
+    if(i<step){ps.classList.add('done');}
+    else if(i===step){ps.classList.add('cur');pl.classList.add('active');}
+  }
+}
+
+// ---- Build prompt ----
+function buildPrompt() {
+  const weight = document.getElementById('weight').value || 'unknown';
+  const height = units==='imperial'
+    ? (document.getElementById('heightFt').value || 'unknown')
+    : (document.getElementById('heightCm').value ? document.getElementById('heightCm').value+'cm' : 'unknown');
+  const age = document.getElementById('age').value || 'unknown';
+  const sex = sel.sex || 'not specified';
+  const bf = document.getElementById('bodyFat').value ? document.getElementById('bodyFat').value+'%' : 'unknown — estimate conservatively';
+  const gw = document.getElementById('goalWeight').value ? document.getElementById('goalWeight').value+' '+units==='imperial'?'lbs':'kg' : 'not specified';
+  const goal = sel.goal || 'not specified';
+  const physRef = document.getElementById('physiqueRef').value || 'none provided';
+  const refBF = document.getElementById('refBF').value ? document.getElementById('refBF').value+'%' : 'unknown';
+  const tracker = sel.tracker || 'none specified';
+  const activity = document.getElementById('activityDesc').value || 'not described';
+  const diet = sel.dietType || 'no preference';
+  const allergies = (sel.allergies||[]).length ? sel.allergies.join(', ') : 'none';
+  const meals = sel.mealFreq || '3';
+  const conditions = (sel.conditions||[]).length ? sel.conditions.join(', ') : 'none';
+  const condOther = document.getElementById('condOther').value.trim();
+  const condFull = condOther ? `${conditions}; Additional (user-described): ${condOther}` : conditions;
+  const injuries = (sel.injuries||[]).length ? sel.injuries.join(', ') : 'none';
+  const injuryOther = document.getElementById('injuryOther').value.trim();
+  const injuryFull = injuryOther ? `${injuries}; Additional (user-described): ${injuryOther}` : injuries;
+  const fluid = sel.fluidRestrict || 'not answered';
+  const unitSys = units;
+
+  return `You are a precision nutrition and body composition assistant. A user has filled in a detailed macro calculator. Generate their personalized nutrition plan using ALL rules below.
+
+=== USER DATA ===
+Unit System: ${unitSys}
+Weight: ${weight} ${unitSys==='imperial'?'lbs':'kg'}
+Height: ${height}
+Age: ${age}
+Biological Sex: ${sex}
+Current Body Fat %: ${bf}
+Goal Weight: ${gw}
+Main Goal: ${goal}
+Physique Reference: ${physRef}
+Reference Body Fat %: ${refBF}
+Fitness Tracker: ${tracker}
+Activity Description: ${activity}
+Dietary Style: ${diet}
+Food Allergies: ${allergies}
+Meals Per Day: ${meals}
+Medical Conditions: ${condFull}
+Injuries / Physical Limitations: ${injuryFull}
+Doctor-Restricted Fluids: ${fluid}
+
+=== CALCULATION RULES ===
+
+BODY COMPOSITION:
+- If BF% unknown, estimate conservatively from weight, sex, and activity description.
+- LBM = Body Weight × (1 − BF%)
+- Translate physique reference proportionally to user's height and frame.
+- Do NOT recommend below 8% BF for men or 16% for women unless competition stated.
+
+FAT LOSS: Default 1–1.5 lbs/week. Never exceed 2 lbs/week.
+
+PROTEIN:
+- Under 200 lbs (90kg): 1g per lb (2.2g per kg) of current body weight.
+- Over 200 lbs (90kg): 1g per lb (2.2g per kg) of goal weight.
+- Max 200g unless justified by height/training.
+- Reduce conservatively if kidney disease selected.
+
+MACROS:
+1. Calculate TDEE using Mifflin-St Jeor × activity multiplier.
+2. Apply deficit if fat loss goal (or surplus if building muscle).
+3. Set protein as above.
+4. Set fats ~0.35g per lb (0.77g per kg) of goal weight.
+5. Fill remaining calories with carbs.
+6. For keto: carbs < 50g, higher fats.
+7. For vegan/vegetarian: ensure protein sources are plant-based.
+
+ACTIVITY MULTIPLIERS:
+Sedentary=1.2 | Lightly Active=1.375 | Moderately Active=1.55 | Very Active=1.725 | Extremely Active=1.9
+
+SODIUM: No hypertension: 2000–2300mg. Hypertension/heart: 1000–1500mg.
+SUGAR: ≤24g added sugar. Diabetes: minimize.
+FIBER: Men ≥35g | Women ≥25g.
+HYDRATION: Min 64oz/day. Fluid restriction: flag physician guidance.
+
+=== OUTPUT FORMAT ===
+Respond in EXACTLY this structure. Use the ## headers as shown. Be specific with numbers.
+
+## BODY COMPOSITION ANALYSIS
+[Estimated current BF%, estimated LBM in both lbs and kg, reference physique analysis if provided, proportional translation to user's frame]
+
+## TARGET PHYSIQUE
+[Realistic target weight range, target BF% range, estimated lean mass at target, timeline estimate at 1–1.5 lbs/week pace]
+
+## DAILY CALORIE TARGET
+[Maintenance TDEE, deficit/surplus applied, final daily calorie target. State the activity multiplier used and exactly why it was chosen.]
+
+## YOUR MACROS
+Calories: [number] kcal
+Protein: [number]g
+Carbohydrates: [number]g
+Fats: [number]g
+
+## MEAL BREAKDOWN (${meals} meals/day)
+Meal 1 - [name e.g. Breakfast]: Calories: [n] | Protein: [n]g | Carbs: [n]g | Fats: [n]g
+Meal 2 - [name]: Calories: [n] | Protein: [n]g | Carbs: [n]g | Fats: [n]g
+[Continue for all ${meals} meals, distribute intelligently — larger meals around training if applicable]
+
+## NUTRITION GUARDRAILS
+Sodium: [number] mg/day
+Added Sugar: [number]g/day
+Fiber: [number]g/day
+Hydration: [number] oz/day
+
+## FOOD EXAMPLES
+[Provide 6 real food examples that together roughly meet the protein target, respecting the dietary style (${diet}) and allergies (${allergies}). Format each as:]
+Food: [name] | Serving: [amount] | Protein: [n]g | Carbs: [n]g | Fats: [n]g | Emoji: [single emoji]
+
+## HEALTH NOTES
+[Only if medical conditions or injuries selected. For injuries, note any exercises or movements to avoid and suggest safe alternatives. Conservative, empathetic guidance. Otherwise write: None — no medical conditions or injuries flagged.]
+
+## WHY THIS PLAN WORKS
+[2–3 sentences in plain language explaining the science behind the numbers.]
+
+End with exactly: "This plan prioritizes sustainable fat loss and muscle retention. Follow your healthcare provider's guidance over any general recommendations listed here."`;
+}
+
+// ---- Generate ----
+async function generate() {
+  const errEl = document.getElementById('errMsg');
+  errEl.classList.remove('show');
+
+  // Hide steps, show loading
+  document.getElementById(`step${step}`).classList.remove('active');
+  document.getElementById('progWrap').style.display = 'none';
+  document.getElementById('loadingScreen').classList.add('active');
+
+  // Animate loading items
+  [0,800,1700,2700,3800,5000,6200].forEach((d,i)=>{
+    setTimeout(()=>document.getElementById(`li${i}`).classList.add('done'), d);
+  });
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:2000,
+        messages:[{role:'user',content:buildPrompt()}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text || '';
+    if(!text) throw new Error('empty');
+    renderResults(text);
+  } catch(e) {
+    document.getElementById('loadingScreen').classList.remove('active');
+    document.getElementById('progWrap').style.display = 'flex';
+    document.getElementById(`step${step}`).classList.add('active');
+    errEl.textContent = 'Something went wrong generating your plan. Please try again.';
+    errEl.classList.add('show');
+  }
+}
+
+// ---- Parse helpers ----
+function section(text, heading) {
+  const r = new RegExp(`## ${heading}\\n([\\s\\S]*?)(?=\\n## |$)`, 'i');
+  const m = text.match(r);
+  return m ? m[1].trim() : '';
+}
+function extract(text, label) {
+  const r = new RegExp(`${label}:\\s*([\\d,]+)`, 'i');
+  const m = text.match(r);
+  return m ? parseInt(m[1].replace(/,/g,'')) : 0;
+}
+function extractStr(text, label) {
+  const r = new RegExp(`${label}:\\s*([^\\n]+)`, 'i');
+  const m = text.match(r);
+  return m ? m[1].trim() : '—';
+}
+
+// ---- Render ----
+function renderResults(text) {
+  document.getElementById('loadingScreen').classList.remove('active');
+  document.getElementById('resultsScreen').classList.add('active');
+
+  const macroSec = section(text, 'YOUR MACROS');
+  const cal = extract(macroSec, 'Calories') || extract(text, 'Calories');
+  const pro = extract(macroSec, 'Protein') || extract(text, 'Protein');
+  const carb = extract(macroSec, 'Carbohydrates') || extract(text, 'Carbohydrates');
+  const fat = extract(macroSec, 'Fats') || extract(text, 'Fats');
+
+  resultData = {cal, pro, carb, fat};
+
+  const guardSec = section(text, 'NUTRITION GUARDRAILS');
+  const sodium = extractStr(guardSec, 'Sodium');
+  const sugar = extractStr(guardSec, 'Added Sugar');
+  const fiber = extractStr(guardSec, 'Fiber');
+  const hydration = extractStr(guardSec, 'Hydration');
+
+  // Macro tiles
+  document.getElementById('macroGrid').innerHTML = `
+    <div class="mtile cal-tile" style="animation-delay:0s">
+      <div class="tnum">${cal.toLocaleString()}</div>
+      <div class="tunit">kcal / day</div>
+      <div class="tlabel">Daily Calories</div>
+    </div>
+    <div class="mtile" style="animation-delay:.08s">
+      <div class="tnum" style="color:var(--protein)">${pro}</div>
+      <div class="tunit">grams</div>
+      <div class="tlabel">Protein</div>
+    </div>
+    <div class="mtile" style="animation-delay:.13s">
+      <div class="tnum" style="color:var(--carbs)">${carb}</div>
+      <div class="tunit">grams</div>
+      <div class="tlabel">Carbs</div>
+    </div>
+    <div class="mtile" style="animation-delay:.18s">
+      <div class="tnum" style="color:var(--fats)">${fat}</div>
+      <div class="tunit">grams</div>
+      <div class="tlabel">Fats</div>
+    </div>`;
+
+  // Donut chart
+  renderDonut(pro, carb, fat, cal);
+
+  // Timeline
+  renderTimeline(text);
+
+  // Guardrails
+  document.getElementById('guardGrid').innerHTML = `
+    <div class="gtile" style="animation-delay:.3s"><div class="gt-ico">🧂</div><div class="gt-lbl">Sodium</div><div class="gt-val">${sodium}</div><div class="gt-note">mg/day</div></div>
+    <div class="gtile" style="animation-delay:.35s"><div class="gt-ico">🍬</div><div class="gt-lbl">Added Sugar</div><div class="gt-val">≤${sugar}</div><div class="gt-note">g/day max</div></div>
+    <div class="gtile" style="animation-delay:.4s"><div class="gt-ico">🌾</div><div class="gt-lbl">Fiber</div><div class="gt-val">≥${fiber}</div><div class="gt-note">g/day min</div></div>
+    <div class="gtile" style="animation-delay:.45s"><div class="gt-ico">💧</div><div class="gt-lbl">Hydration</div><div class="gt-val">${hydration}</div><div class="gt-note">oz/day min</div></div>`;
+
+  // Meal breakdown
+  renderMeals(text);
+
+  // Food examples
+  renderFood(text);
+
+  // Analysis cards
+  const sections = [
+    {key:'BODY COMPOSITION ANALYSIS',icon:'📊',title:'Body Composition Analysis'},
+    {key:'TARGET PHYSIQUE',icon:'🎯',title:'Target Physique'},
+    {key:'DAILY CALORIE TARGET',icon:'🔥',title:'Calorie Calculation'},
+    {key:'HEALTH NOTES',icon:'⚠️',title:'Health Notes'},
+    {key:'WHY THIS PLAN WORKS',icon:'💡',title:'Why This Plan Works'},
+  ];
+  let html='';
+  sections.forEach((s,i)=>{
+    const c = section(text,s.key);
+    if(c && c.length>15 && !c.toLowerCase().includes('none — no medical')) {
+      html+=`<div class="acard" style="animation-delay:${.5+i*.07}s"><h3><span class="icon">${s.icon}</span>${s.title}</h3><div class="abody">${c}</div></div>`;
+    }
+  });
+  document.getElementById('analysisCards').innerHTML = html;
+
+  document.getElementById('disclaimerBlock').textContent = "This plan prioritizes sustainable fat loss and muscle retention. Follow your healthcare provider's guidance over any general recommendations listed here.";
+
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ---- Donut ----
+function renderDonut(pro, carb, fat, cal) {
+  const proKcal = pro*4, carbKcal = carb*4, fatKcal = fat*9;
+  const total = proKcal+carbKcal+fatKcal || 1;
+  const slices = [
+    {label:'Protein', val:proKcal, color:'#42f5c8'},
+    {label:'Carbs', val:carbKcal, color:'#f5d842'},
+    {label:'Fats', val:fatKcal, color:'#f5a742'},
+  ];
+  const R=42, cx=55, cy=55, stroke=14;
+  const circ = 2*Math.PI*R;
+  let offset=0;
+  let svgStr='';
+  slices.forEach(s=>{
+    const pct=s.val/total;
+    const dash=pct*circ;
+    svgStr+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${s.color}" stroke-width="${stroke}" stroke-dasharray="${dash} ${circ-dash}" stroke-dashoffset="${-offset}" stroke-linecap="butt" opacity=".9"/>`;
+    offset+=dash;
+  });
+  document.getElementById('donutSvg').innerHTML = svgStr;
+  document.getElementById('donutCal').textContent = cal.toLocaleString();
+
+  const legendEl = document.getElementById('donutLegend');
+  legendEl.innerHTML = slices.map(s=>{
+    const pct=Math.round(s.val/total*100);
+    return `<div class="dl-row"><div class="dl-dot" style="background:${s.color}"></div><span class="dl-name">${s.label}</span><span class="dl-pct" style="color:${s.color}">${pct}%</span></div>`;
+  }).join('');
+}
+
+// ---- Timeline ----
+function renderTimeline(text) {
+  const targetSec = section(text,'TARGET PHYSIQUE');
+  // Try to extract lbs/week rate — default 1.25
+  let rateMatch = targetSec.match(/([\d.]+)\s*(?:lbs?|pounds?)\s*per\s*week/i);
+  let rate = rateMatch ? parseFloat(rateMatch[1]) : 1.25;
+  rate = Math.min(rate, 2);
+
+  const curW = parseFloat(document.getElementById('weight').value) || 180;
+  const goalW = parseFloat(document.getElementById('goalWeight').value) || (curW - 20);
+  const diff = curW - goalW;
+  const isLoss = diff > 0;
+  const weeks = Math.abs(Math.ceil(diff / (rate||1.25)));
+  const pts = Math.min(weeks, 24);
+
+  const canvas = document.getElementById('tlCanvas');
+  canvas.width = canvas.offsetWidth * window.devicePixelRatio || 600;
+  canvas.height = 120 * window.devicePixelRatio || 240;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(window.devicePixelRatio||1, window.devicePixelRatio||1);
+  const W = canvas.offsetWidth || 600, H = 120;
+
+  const data = Array.from({length:pts+1},(_,i)=>{
+    const w = curW + (isLoss?-1:1) * rate * i;
+    return isLoss ? Math.max(w, goalW) : Math.min(w, goalW);
+  });
+  const minD = Math.min(...data), maxD = Math.max(...data);
+  const range = (maxD-minD)||1;
+  const pad = {t:10,b:20,l:10,r:10};
+  const gw = W-pad.l-pad.r, gh = H-pad.t-pad.b;
+
+  const toX = i => pad.l + (i/(pts)) * gw;
+  const toY = v => pad.t + (1 - (v-minD)/range) * gh;
+
+  // Gradient fill
+  const grad = ctx.createLinearGradient(0,pad.t,0,H-pad.b);
+  grad.addColorStop(0, 'rgba(200,245,66,0.18)');
+  grad.addColorStop(1, 'rgba(200,245,66,0)');
+
+  ctx.beginPath();
+  ctx.moveTo(toX(0), toY(data[0]));
+  data.forEach((v,i)=>{ if(i>0) ctx.lineTo(toX(i), toY(v)); });
+  ctx.lineTo(toX(pts), H-pad.b);
+  ctx.lineTo(toX(0), H-pad.b);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  ctx.moveTo(toX(0), toY(data[0]));
+  data.forEach((v,i)=>{ if(i>0) ctx.lineTo(toX(i), toY(v)); });
+  ctx.strokeStyle = '#c8f542';
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // Goal line
+  ctx.beginPath();
+  ctx.setLineDash([4,4]);
+  ctx.moveTo(toX(0), toY(goalW));
+  ctx.lineTo(toX(pts), toY(goalW));
+  ctx.strokeStyle = 'rgba(200,245,66,0.25)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Labels
+  ctx.font = `${10*window.devicePixelRatio||10}px JetBrains Mono, monospace`;
+  ctx.fillStyle = '#58585f';
+  ctx.fillText(`Week 0`, pad.l, H);
+  ctx.fillText(`Week ${pts}`, W-pad.r-40, H);
+
+  ctx.font = `bold ${11*window.devicePixelRatio||11}px JetBrains Mono, monospace`;
+  ctx.fillStyle = '#c8f542';
+  ctx.fillText(`${Math.round(data[0])} → ${Math.round(data[data.length-1])} ${units==='metric'?'kg':'lbs'}`, pad.l+8, pad.t+16);
+}
+
+// ---- Meals ----
+function renderMeals(text) {
+  const mealSec = section(text, 'MEAL BREAKDOWN');
+  if(!mealSec) return;
+
+  const mealRegex = /Meal\s+(\d+)\s*[-–]\s*([^:]+):\s*Calories:\s*(\d+)[^|]*\|\s*Protein:\s*(\d+)g[^|]*\|\s*Carbs:\s*(\d+)g[^|]*\|\s*Fats:\s*(\d+)g/gi;
+  const meals=[];
+  let m;
+  while((m=mealRegex.exec(mealSec))!==null){
+    meals.push({num:m[1], name:m[2].trim(), cal:parseInt(m[3]), pro:parseInt(m[4]), carb:parseInt(m[5]), fat:parseInt(m[6])});
+  }
+  if(!meals.length) return;
+
+  document.getElementById('mealSelector').innerHTML = meals.map((ml,i)=>
+    `<button class="ms-btn${i===0?' active':''}" onclick="showMeal(${i})">${ml.num}</button>`).join('');
+
+  window._meals = meals;
+  renderMealRows(0);
+}
+
+function showMeal(idx){
+  document.querySelectorAll('.ms-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  renderMealRows(idx);
+}
+
+function renderMealRows(idx){
+  if(!window._meals) return;
+  const ml = window._meals[idx];
+  document.getElementById('mealRows').innerHTML = `
+    <div class="meal-row">
+      <div class="meal-num">${ml.num}</div>
+      <div class="meal-name">${ml.name}</div>
+      <div class="meal-macro"><div class="mm-val" style="color:var(--accent)">${ml.cal}</div><div class="mm-lbl">kcal</div></div>
+      <div class="meal-macro"><div class="mm-val" style="color:var(--protein)">${ml.pro}g</div><div class="mm-lbl">protein</div></div>
+      <div class="meal-macro"><div class="mm-val" style="color:var(--carbs)">${ml.carb}g</div><div class="mm-lbl">carbs</div></div>
+      <div class="meal-macro"><div class="mm-val" style="color:var(--fats)">${ml.fat}g</div><div class="mm-lbl">fats</div></div>
+    </div>`;
+}
+
+// ---- Food examples ----
+function renderFood(text){
+  const foodSec = section(text,'FOOD EXAMPLES');
+  if(!foodSec) return;
+
+  const foodReg = /Food:\s*([^|]+)\|\s*Serving:\s*([^|]+)\|\s*Protein:\s*(\d+)g[^|]*\|\s*Carbs:\s*(\d+)g[^|]*\|\s*Fats:\s*(\d+)g[^|]*\|\s*Emoji:\s*(\S+)/gi;
+  const foods=[];
+  let m;
+  while((m=foodReg.exec(foodSec))!==null){
+    foods.push({name:m[1].trim(),serving:m[2].trim(),pro:m[3],carb:m[4],fat:m[5],emoji:m[6]});
+  }
+  if(!foods.length){
+    document.getElementById('foodCard').style.display='none';
+    return;
+  }
+
+  document.getElementById('foodGrid').innerHTML = foods.map(f=>`
+    <div class="food-item">
+      <div class="fi-emoji">${f.emoji}</div>
+      <div class="fi-name">${f.name}</div>
+      <div class="fi-macros">${f.serving} · ${f.pro}g P · ${f.carb}g C · ${f.fat}g F</div>
+    </div>`).join('');
+}
+
+// ---- Actions ----
+function copyMacros(){
+  const {cal,pro,carb,fat} = resultData;
+  const txt = `MACROS PLAN\nCalories: ${cal} kcal\nProtein: ${pro}g\nCarbs: ${carb}g\nFats: ${fat}g`;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const btn = document.getElementById('copyBtn');
+    btn.classList.add('copied');
+    btn.querySelector('svg').style.stroke='var(--accent)';
+    btn.childNodes[btn.childNodes.length-1].textContent=' Copied!';
+    setTimeout(()=>{
+      btn.classList.remove('copied');
+      btn.childNodes[btn.childNodes.length-1].textContent=' Copy Macros';
+    }, 2500);
+  });
+}
+
+function printPlan(){
+  window.print();
+}
+
+// ---- Reset ----
+function reset(){
+  document.getElementById('resultsScreen').classList.remove('active');
+  document.getElementById('progWrap').style.display='flex';
+  step=0;
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step0').classList.add('active');
+  updateProg();
+  document.querySelectorAll('input,textarea').forEach(e=>e.value='');
+  document.querySelectorAll('.pill,.cpill').forEach(p=>p.classList.remove('sel'));
+  sel.sex=null;sel.goal=null;sel.tracker=null;sel.dietType=null;sel.mealFreq=null;sel.fluidRestrict=null;sel.conditions=[];sel.allergies=[];sel.injuries=[];
+  updateConfidence();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
